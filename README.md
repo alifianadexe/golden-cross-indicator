@@ -15,13 +15,15 @@ A TypeScript Node.js Telegram bot that monitors cryptocurrency tokens using the 
 ## Monitored Indicators
 
 ### RSI (Relative Strength Index)
+
 - **Length**: 10 periods (configurable)
-- **Conditions**: 
+- **Conditions**:
   - RSI < 30 (oversold condition)
   - RSI < 50 (weak trend condition)
 - **Confirmation**: Required on both 4h and 1d timeframes
 
 ### Stochastic Oscillator
+
 - **Settings**: Length=10, %K=5, %D=5 (configurable)
 - **Conditions**:
   - %K < 20 (oversold condition)
@@ -29,6 +31,7 @@ A TypeScript Node.js Telegram bot that monitors cryptocurrency tokens using the 
 - **Primary timeframe**: 4-hour for main signal
 
 ### Market Cap Filter
+
 - **Default threshold**: $1 billion
 - **Source**: CoinGecko API
 - **Purpose**: Focus on smaller market cap opportunities
@@ -45,6 +48,7 @@ A TypeScript Node.js Telegram bot that monitors cryptocurrency tokens using the 
 ### Setup Steps
 
 1. **Clone and install dependencies**:
+
    ```bash
    git clone <repository-url>
    cd golden-cross-indicator
@@ -52,11 +56,13 @@ A TypeScript Node.js Telegram bot that monitors cryptocurrency tokens using the 
    ```
 
 2. **Configure environment variables**:
+
    ```bash
    cp .env.example .env
    ```
-   
+
    Edit `.env` with your credentials:
+
    ```env
    TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
    TELEGRAM_CHAT_ID=your_telegram_chat_id_here
@@ -64,6 +70,7 @@ A TypeScript Node.js Telegram bot that monitors cryptocurrency tokens using the 
    ```
 
 3. **Build the project**:
+
    ```bash
    npm run build
    ```
@@ -73,36 +80,80 @@ A TypeScript Node.js Telegram bot that monitors cryptocurrency tokens using the 
    npm start
    ```
 
+## Docker Deployment
+
+For production deployment, Docker is recommended:
+
+### Quick Docker Setup
+
+1. **Configure environment**:
+
+   ```bash
+   cp .env.example .env
+   # Edit .env with your actual values
+   ```
+
+2. **Deploy with Docker Compose**:
+
+   ```bash
+   chmod +x deploy.sh
+   ./deploy.sh
+   ```
+
+3. **Manage the bot**:
+   ```bash
+   ./deploy.sh logs      # View live logs
+   ./deploy.sh status    # Check status
+   ./deploy.sh stop      # Stop bot
+   ./deploy.sh restart   # Restart bot
+   ./deploy.sh update    # Update and redeploy
+   ```
+
+### Manual Docker Commands
+
+```bash
+# Build and run with Docker Compose
+docker-compose up -d
+
+# View logs
+docker-compose logs -f golden-cross-bot
+
+# Stop the bot
+docker-compose down
+```
+
+For detailed server deployment instructions, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Configuration
 
 ### Required Environment Variables
 
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `TELEGRAM_BOT_TOKEN` | Bot token from @BotFather | `1234567890:ABCdef...` |
-| `TELEGRAM_CHAT_ID` | Your Telegram chat ID | `-1001234567890` |
-| `TAAPI_API_KEY` | Your TAAPI.io API key | `eyJ0eXAiOiJKV1QiLCJhbGc...` |
+| Variable             | Description               | Example                      |
+| -------------------- | ------------------------- | ---------------------------- |
+| `TELEGRAM_BOT_TOKEN` | Bot token from @BotFather | `1234567890:ABCdef...`       |
+| `TELEGRAM_CHAT_ID`   | Your Telegram chat ID     | `-1001234567890`             |
+| `TAAPI_API_KEY`      | Your TAAPI.io API key     | `eyJ0eXAiOiJKV1QiLCJhbGc...` |
 
 ### Optional Configuration
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `CHECK_INTERVAL_MINUTES` | `60` | How often to check for signals (minutes) |
-| `MAX_MARKET_CAP_USD` | `1000000000` | Maximum market cap filter ($1B) |
-| `TOKENS` | `BTC/USDT,ETH/USDT,SOL/USDT,SUI/USDT` | Comma-separated token pairs |
-| `DEBUG_MODE` | `true` | Enable debug logging |
+| Variable                 | Default                               | Description                              |
+| ------------------------ | ------------------------------------- | ---------------------------------------- |
+| `CHECK_INTERVAL_MINUTES` | `60`                                  | How often to check for signals (minutes) |
+| `MAX_MARKET_CAP_USD`     | `1000000000`                          | Maximum market cap filter ($1B)          |
+| `TOKENS`                 | `BTC/USDT,ETH/USDT,SOL/USDT,SUI/USDT` | Comma-separated token pairs              |
+| `DEBUG_MODE`             | `true`                                | Enable debug logging                     |
 
 ### Indicator Settings
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `RSI_LENGTH` | `10` | RSI calculation period |
-| `RSI_OVERSOLD_LEVEL` | `30` | RSI oversold threshold |
-| `RSI_WEAK_TREND_LEVEL` | `50` | RSI weak trend threshold |
-| `STOCH_LENGTH` | `10` | Stochastic calculation period |
-| `STOCH_K_PERIOD` | `5` | Stochastic %K smoothing |
-| `STOCH_D_PERIOD` | `5` | Stochastic %D smoothing |
-| `STOCH_OVERSOLD_LEVEL` | `20` | Stochastic oversold threshold |
+| Variable               | Default | Description                   |
+| ---------------------- | ------- | ----------------------------- |
+| `RSI_LENGTH`           | `10`    | RSI calculation period        |
+| `RSI_OVERSOLD_LEVEL`   | `30`    | RSI oversold threshold        |
+| `RSI_WEAK_TREND_LEVEL` | `50`    | RSI weak trend threshold      |
+| `STOCH_LENGTH`         | `10`    | Stochastic calculation period |
+| `STOCH_K_PERIOD`       | `5`     | Stochastic %K smoothing       |
+| `STOCH_D_PERIOD`       | `5`     | Stochastic %D smoothing       |
+| `STOCH_OVERSOLD_LEVEL` | `20`    | Stochastic oversold threshold |
 
 ## API Requirements
 
@@ -161,10 +212,12 @@ The bot detects golden cross signals when ALL of the following conditions are me
 ### Core Conditions
 
 1. **RSI Confirmation**: Either of these must be true on BOTH 4h and 1d timeframes:
+
    - RSI < 30 on both timeframes (oversold)
    - RSI < 50 on both timeframes (weak trend)
 
 2. **Stochastic Signal**: Both must be true on 4h timeframe:
+
    - %K < 20 (oversold condition)
    - %K > %D (bullish crossover)
 
@@ -175,7 +228,7 @@ The bot detects golden cross signals when ALL of the following conditions are me
 Signals are classified as **Weak**, **Moderate**, or **Strong** based on:
 
 - **Strong RSI conditions** (+1-2 points)
-- **Strong stochastic crossover** (+1-2 points)  
+- **Strong stochastic crossover** (+1-2 points)
 - **1d timeframe confirmation** (+1-2 points)
 - **Very small market cap** (+1 point for <$100M)
 
@@ -222,7 +275,7 @@ Signals are classified as **Weak**, **Moderate**, or **Strong** based on:
 • SOL/USDT ($750M)
 • SUI/USDT ($890M)
 
-🟠 Moderate:  
+🟠 Moderate:
 • ADA/USDT ($445M)
 
 ⏰ Detected at 10/12/2025, 2:30:15 PM
@@ -242,7 +295,7 @@ Example log output:
 ```
 [2025-10-12T14:30:00.123Z] [INFO] 🤖 Golden Cross Indicator Bot initialized
 [2025-10-12T14:30:01.456Z] [INFO] ✅ TAAPI.io connection successful
-[2025-10-12T14:30:02.789Z] [INFO] ✅ Telegram Bot connection successful  
+[2025-10-12T14:30:02.789Z] [INFO] ✅ Telegram Bot connection successful
 [2025-10-12T14:30:03.012Z] [INFO] ✅ CoinGecko API connection successful
 [2025-10-12T14:30:04.345Z] [INFO] 🔍 Starting golden cross signal scan...
 [2025-10-12T14:30:15.678Z] [INFO] 📊 Analyzing 4 tokens: BTC/USDT, ETH/USDT, SOL/USDT, SUI/USDT
@@ -254,7 +307,7 @@ Example log output:
 The bot includes comprehensive error handling for:
 
 - **API failures**: Automatic retry with exponential backoff
-- **Rate limiting**: Request throttling and queue management  
+- **Rate limiting**: Request throttling and queue management
 - **Network issues**: Connection timeout and retry logic
 - **Configuration errors**: Validation and helpful error messages
 - **Telegram delivery**: Fallback mechanisms for message delivery
@@ -295,16 +348,19 @@ src/
 ### Common Issues
 
 **Bot not starting:**
+
 - Check all required environment variables are set
 - Verify API keys are valid and have sufficient quota
 - Ensure Telegram bot token is correct
 
 **No signals detected:**
+
 - Verify tokens are trading on Binance
 - Check market conditions (signals require specific technical setup)
 - Enable debug mode to see detailed analysis
 
 **Rate limit errors:**
+
 - Reduce check interval frequency
 - Consider upgrading TAAPI.io plan
 - Check if multiple instances are running
@@ -318,8 +374,9 @@ DEBUG_MODE=true
 ```
 
 This provides detailed information about:
+
 - API request/response details
-- Signal detection calculations  
+- Signal detection calculations
 - Error stack traces
 - Performance timing
 
@@ -330,6 +387,7 @@ MIT License - see LICENSE file for details.
 ## Support
 
 For issues and questions:
+
 1. Check the troubleshooting section above
 2. Review debug logs with `DEBUG_MODE=true`
 3. Verify API quotas and limits

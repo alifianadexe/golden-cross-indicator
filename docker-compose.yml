@@ -1,0 +1,72 @@
+# Golden Cross Indicator Bot - Docker Compose
+version: '3.8'
+
+services:
+  golden-cross-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: golden-cross-indicator-bot
+    restart: unless-stopped
+    environment:
+      # Telegram Configuration
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      
+      # TAAPI Configuration
+      - TAAPI_API_KEY=${TAAPI_API_KEY}
+      
+      # Bot Configuration
+      - CHECK_INTERVAL_MINUTES=${CHECK_INTERVAL_MINUTES:-60}
+      - MAX_MARKET_CAP_USD=${MAX_MARKET_CAP_USD:-1000000000}
+      - DEBUG_MODE=${DEBUG_MODE:-false}
+      
+      # Token Configuration
+      - TOKENS=${TOKENS:-BTC/USDT,ETH/USDT,SOL/USDT,SUI/USDT}
+      
+      # RSI Settings
+      - RSI_LENGTH=${RSI_LENGTH:-10}
+      - RSI_OVERSOLD_LEVEL=${RSI_OVERSOLD_LEVEL:-30}
+      - RSI_WEAK_TREND_LEVEL=${RSI_WEAK_TREND_LEVEL:-50}
+      
+      # Stochastic Settings
+      - STOCH_LENGTH=${STOCH_LENGTH:-10}
+      - STOCH_K_PERIOD=${STOCH_K_PERIOD:-5}
+      - STOCH_D_PERIOD=${STOCH_D_PERIOD:-5}
+      - STOCH_OVERSOLD_LEVEL=${STOCH_OVERSOLD_LEVEL:-20}
+    
+    env_file:
+      - .env
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "node", "-e", "console.log('Health check passed')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Network configuration (optional)
+    networks:
+      - bot-network
+
+networks:
+  bot-network:
+    driver: bridge

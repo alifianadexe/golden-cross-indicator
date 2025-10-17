@@ -1,8 +1,18 @@
 node_modules/
 dist/
 .env
+.env.production
+.env.local
 *.log
 .DS_Store
 .vscode/settings.json
 .nyc_output/
 coverage/
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Production files
+logs/
+*.pid
