@@ -1,7 +1,25 @@
-# Use Node.js 18 LTS Alpine image for smaller size
-FROM node:18-alpine
+# Multi-stage build for optimal image size
+# Stage 1: Build stage
+FROM node:18-alpine AS builder
 
-# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+COPY tsconfig.json ./
+
+# Install ALL dependencies (including dev dependencies for building)
+RUN npm ci
+
+# Copy source code
+COPY src/ ./src/
+
+# Build the TypeScript project
+RUN npm run build
+
+# Stage 2: Production stage
+FROM node:18-alpine AS production
+
 WORKDIR /app
 
 # Create non-root user for security
@@ -10,19 +28,12 @@ RUN adduser -S botuser -u 1001
 
 # Copy package files
 COPY package*.json ./
-COPY tsconfig.json ./
 
-# Install dependencies
+# Install only production dependencies
 RUN npm ci --only=production && npm cache clean --force
 
-# Copy source code
-COPY src/ ./src/
-
-# Build the TypeScript project
-RUN npm run build
-
-# Remove TypeScript source files and dev dependencies to reduce image size
-RUN rm -rf src/ tsconfig.json
+# Copy built application from builder stage
+COPY --from=builder /app/dist ./dist
 
 # Change ownership of the app directory to the non-root user
 RUN chown -R botuser:nodejs /app
